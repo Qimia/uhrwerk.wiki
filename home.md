@@ -3,7 +3,7 @@ Documentation-goal: We must have a complete documentation for this project. We w
 - Tutorial explaining how to use the framework step-by-step
 - How-To guides for quick reference how to use a particular feature (or common combined feature cases)
 - Architecture documentation how the different components interact and what happens where.
-- JavaDoc and ScalaDoc which what each piece of code doess
+- JavaDoc and ScalaDoc which what each piece of code does
 
 # Architecture
 The *Uhrwerk-common* module contains all classes used for representing our data-model (`io.qimia.uhrwerk.common.model`) and interfaces between other modules (`io.qimia.uhrwerk.common.metastore` & `io.qimia.uhrwerk.common.framemanager`) with their own classes.
