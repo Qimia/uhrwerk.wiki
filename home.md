@@ -1,4 +1,4 @@
-Documentation-goal: We must have a complete documentation for this project. We want the 4 types of documentation [here](https://documentation.divio.com/), and it needs to be kept up to date.
+Documentation-goal: We must have a complete documentation for this project. We want the 4 types of documentation mentioned [here](https://documentation.divio.com/), and it needs to be kept up to date.
 
 # Architecture
 The *Uhrwerk-common* module contains all classes used for representing our data-model (`io.qimia.uhrwerk.common.model`) and interfaces between other modules (`io.qimia.uhrwerk.common.metastore` & `io.qimia.uhrwerk.common.framemanager`) with their own classes.
