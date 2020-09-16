@@ -81,6 +81,47 @@ targets:
     format: "jdbc"
 ```
 
+The table definition for the sales facts in the dwh area is a little different. There are now a bunch of dependencies and no source. This means that this table will only be computed once the dependencies are done. The yaml file looks like this:
+```yaml
+area: "dwh"
+vertical: "retail"
+table: "salesFact"
+version: "1.0"
+parallelism: 1
+max_bulk_size: 1
+partition:
+  unit: "days"
+  size: 1
+
+dependencies:
+  - area: "staging"
+    vertical: "retail"
+    table: "salesFacts"
+    format: "jdbc"
+    version: "1.0"
+    transform:
+      type: "identity"
+  - area: "staging"
+    vertical: "retail"
+    table: "productDim"
+    format: "jdbc"
+    version: "1.0"
+  - area: "staging"
+    vertical: "retail"
+    table: "employeeDim"
+    format: "jdbc"
+    version: "1.0"
+  - area: "staging"
+    vertical: "retail"
+    table: "storeDim"
+    format: "jdbc"
+    version: "1.0"
+
+targets:
+  - connection_name: "retail_mysql"
+    format: "jdbc"
+```
+
 ## Step 3: Executing the DAG
 Once the Configuration is setup, it is time to do the coding. For a more systematic overview, we have divided the processing in two programs, but it can be easily integrated into one. The following shows the Scala Singleton. 
 ```scala
@@ -148,4 +189,84 @@ object LoadDims extends App {
 
 }
 ```
-We first build up the Uhrwerk Environment and give it a Frame Manager. Then, we use our yaml file to register the connections. We then register the tables and subsequently create a table wrapper for each one of them. To do so, we call the `SimpleHashLoad()` function, that will return a function which builds a new column with the hash of all other columns. After we register the tables, we go ahead and execute the DAG.      
+We first build up the Uhrwerk Environment and give it a Frame Manager. Then, we use our yaml file to register the connections. We then register the tables and subsequently create a table wrapper for each one of them. To do so, we call the `SimpleHashLoad()` function, that will return a function which builds a new column with the hash of all other columns. After we register the tables, we go ahead and execute the DAG.   
+
+The Singleton to compute the facts looks mostly similar, but the transformation functions differ. The sales fact only gets loaded to the staging area, without any hashing. The second transformation gets a bunch of task inputs, one for each of the dependencies in the yaml. It then joins the dependencies and the fact together to include the foreign surrogate key in the fact table.
+```scala 
+package io.qimia.uhrwerk.example.retail_examples
+
+import java.time.LocalDateTime
+
+import io.qimia.uhrwerk.engine.Environment.{SourceIdent, TableIdent}
+import io.qimia.uhrwerk.engine.{Environment, TaskInput}
+import io.qimia.uhrwerk.framemanager.SparkFrameManager
+import org.apache.spark.sql.functions.col
+import org.apache.spark.sql.{DataFrame, SparkSession}
+
+object LoadFacts extends App {
+  val sparkSess = SparkSession.builder()
+    .appName("loadDims")
+    .master("local[*]")
+    .config("driver-memory", "6g")
+    .getOrCreate()
+
+  def simpleLoad(ident: SourceIdent): (TaskInput => DataFrame) = {
+    def udf(in: TaskInput): DataFrame = {
+      in.inputFrames.get(ident) match {
+        case Some(x) => x
+        case None => throw new Exception(s"Table ${ident.toString} not found!")
+      }
+    }
+
+    udf
+  }
+
+  def computeFactTable(in: TaskInput): DataFrame = {
+    val facts = in.inputFrames.get(TableIdent("staging", "retail", "salesFacts", "1.0")) match {
+      case Some(x) => x
+      case None => throw new Exception(s"Table salesFact not found!")
+    }
+    val employeeDim = in.inputFrames.get(TableIdent("staging", "retail", "employeeDim", "1.0")) match {
+      case Some(x) => x
+      case None => throw new Exception(s"Table employeeDim not found!")
+    }
+    val storeDim = in.inputFrames.get(TableIdent("staging", "retail", "storeDim", "1.0")) match {
+      case Some(x) => x
+      case None => throw new Exception(s"Table storeDim not found!")
+    }
+    val productDim = in.inputFrames.get(TableIdent("staging", "retail", "productDim", "1.0")) match {
+      case Some(x) => x
+      case None => throw new Exception(s"Table productDim not found!")
+    }
+
+    facts.show(20)
+    productDim.show(20)
+
+    val pfacts = facts.as("f").join(productDim.as("p"), col("f.product_id") === col("p.product_id"))
+      .select("f.product_id", "f.quantity", "f.sales_id", "f.cashier", "f.store", "f.selling_date", "f.year",
+        "f.month", "f.day", "p.productKey")
+
+    pfacts.show(20)
+    pfacts
+  }
+
+  val frameManager = new SparkFrameManager(sparkSess)
+
+  val uhrwerkEnvironment = Environment.build("testing-env-config.yml", frameManager)
+  uhrwerkEnvironment.addConnections("testing-connection-config.yml")
+
+  val salesWrapper = uhrwerkEnvironment.addTable("retail_examples/salesFact.yml",
+    simpleLoad(SourceIdent("retail_mysql", "qimia_oltp.sales_items", "jdbc")))
+  val salesFactWrapper = uhrwerkEnvironment.addTable("retail_examples/salesFact_dwh.yml", computeFactTable)
+
+  val runTimes = Array(
+    LocalDateTime.of(2020, 6, 1, 0, 0),
+  )
+
+  val salesResult = salesWrapper.get.runTasksAndWait(runTimes)
+  val salesFactResult = salesFactWrapper.get.runTasksAndWait(runTimes)
+
+  println(s"Sales Fact processed: ${salesResult}")
+  println(s"Sales Fact processed to dwh: ${salesFactResult}")
+}
+```
