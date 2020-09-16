@@ -31,21 +31,12 @@ table: "productDim"
 version: "1.0"
 parallelism: 1
 max_bulk_size: 1
-partition:
-  unit: "days"
-  size: 1
 
 sources:
   - connection_name: "retail_mysql"
     path: "qimia_oltp.products"
     format: "jdbc"
     version: "1.0"
-    partition:
-      unit: "days"
-      size: 1
-    select:
-      query: "retail_examples/productDim-loader.sql"
-      column: "selling_date"
 
 targets:
   - connection_name: "retail_mysql"
@@ -127,36 +118,27 @@ Once the Configuration is setup, it is time to do the coding. For a more systema
 ```scala
 package io.qimia.uhrwerk.example.retail_examples
 
-import java.time.LocalDateTime
-
-import io.qimia.uhrwerk.engine.Environment.{SourceIdent, TableIdent}
+import io.qimia.uhrwerk.engine.Environment.SourceIdent
 import io.qimia.uhrwerk.engine.{Environment, TaskInput}
 import io.qimia.uhrwerk.framemanager.SparkFrameManager
-import org.apache.spark.sql.{DataFrame, SparkSession}
+import org.apache.log4j.{Level, Logger}
 import org.apache.spark.sql.functions.{col, hash}
+import org.apache.spark.sql.{DataFrame, SparkSession}
 
 object LoadDims extends App {
-  val sparkSess = SparkSession.builder()
+  val sparkSess = SparkSession
+    .builder()
     .appName("loadDims")
     .master("local[*]")
     .config("driver-memory", "6g")
     .getOrCreate()
 
-  def simpleLoad(ident: SourceIdent): (TaskInput => DataFrame) = {
-    def udf(in: TaskInput): DataFrame = {
-      in.inputFrames.get(ident) match {
-        case Some(x) => x
-        case None => throw new Exception(s"Table ${ident.toString} not found!")
-      }
-    }
-
-    udf
-  }
+  Logger.getLogger("org").setLevel(Level.WARN)
 
   def simpleHashLoad(ident: SourceIdent, colName: String): (TaskInput => DataFrame) = {
     def udf(in: TaskInput): DataFrame = {
       in.inputFrames.get(ident) match {
-        case Some(df) => df.withColumn(colName, hash(df.columns.map(col):_*))
+        case Some(df) => df.withColumn(colName, hash(df.columns.map(col): _*))
         case None => throw new Exception(s"Table ${ident.toString} not found!")
       }
     }
@@ -168,20 +150,22 @@ object LoadDims extends App {
   val uhrwerkEnvironment = Environment.build("testing-env-config.yml", frameManager)
   uhrwerkEnvironment.addConnections("testing-connection-config.yml")
 
-  val prodWrapper = uhrwerkEnvironment.addTable("retail_examples/productDim.yml",
-    simpleHashLoad(SourceIdent("retail_mysql", "qimia_oltp.products", "jdbc"), "productKey"))
-  val employeeWrapper = uhrwerkEnvironment.addTable("retail_examples/employeeDim.yml",
-    simpleHashLoad(SourceIdent("retail_mysql", "qimia_oltp.employees", "jdbc"), "employeeKey"))
-  val storeWrapper = uhrwerkEnvironment.addTable("retail_examples/storeDim.yml",
-    simpleHashLoad(SourceIdent("retail_mysql", "qimia_oltp.stores", "jdbc"), "storeKey"))
-
-  val runTimes = Array(
-    LocalDateTime.of(2020, 6, 1, 0, 0)
+  val prodWrapper = uhrwerkEnvironment.addTable(
+    "retail_examples/productDim.yml",
+    simpleHashLoad(SourceIdent("retail_mysql", "qimia_oltp.products", "jdbc"), "productKey")
+  )
+  val employeeWrapper = uhrwerkEnvironment.addTable(
+    "retail_examples/employeeDim.yml",
+    simpleHashLoad(SourceIdent("retail_mysql", "qimia_oltp.employees", "jdbc"), "employeeKey")
+  )
+  val storeWrapper = uhrwerkEnvironment.addTable(
+    "retail_examples/storeDim.yml",
+    simpleHashLoad(SourceIdent("retail_mysql", "qimia_oltp.stores", "jdbc"), "storeKey")
   )
 
-  val prodResult = prodWrapper.get.runTasksAndWait(runTimes)
-  val employeeResult = employeeWrapper.get.runTasksAndWait(runTimes)
-  val storeResult = storeWrapper.get.runTasksAndWait(runTimes)
+  val prodResult = prodWrapper.get.runTasksAndWait()
+  val employeeResult = employeeWrapper.get.runTasksAndWait()
+  val storeResult = storeWrapper.get.runTasksAndWait()
 
   println(s"Product Dimension processed: ${prodResult}")
   println(s"Employee Dimension processed: ${employeeResult}")
