@@ -32,7 +32,7 @@ Finally, the config reader passes the validated config in the model format defin
 
 The **uhrwerk-common** module contains model definitions and interfaces.
 There are basically two types of POJOs, namely Metastore and Model.
-The **Model** definitions are POJOs which contain all information about the dag (it's tables and connections), the metastore, tables and connections, 
+The **Model** definitions are POJOs which contain all information about the dag (it's tables and connections) and the metastore.
 which are basically determined by the user's input.
 The **Metastore** POJOs contain the information that the metastore has about tables, sources and connections.
 More detailed, it contains information about which connection was successful or not
