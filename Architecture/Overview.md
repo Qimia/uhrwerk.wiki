@@ -12,7 +12,7 @@ Uhrwerk is composed of five modules:
 
 The interaction of these components is visualized in the graph below.
 
-![architecture_image](image/uhrwerk_architecture.svg)
+![architecture_image](../image/uhrwerk_architecture.svg)
 
 The modules of uhrwerk are visualized inside the dashed box.
 The user provides the rest:
