@@ -31,34 +31,39 @@ The input is validated using this representation.
 Finally, the config reader passes the validated config in the model format defined in the *uhrwerk-common*.
 
 The **uhrwerk-common** module contains model definitions and interfaces.
-There are basically two types of POJOs, namely Metastore and Model.
-The **Model** definitions are POJOs which contain all information about the dag (it's tables and connections) and the metastore.
-which are basically determined by the user's input.
-The **Metastore** POJOs contain the information that the metastore has about tables, sources and connections.
-More detailed, it contains information about which connection was successful or not
-and all information about which source was successfully processed
-or which table being a target or dependency for other tables are successfully processed.\
-There are also two types of interfaces.
-The Metastore and the Frame Manager interfaces.
-They basically provide the communication between the uhrwerk-frame-manager and the uhrwerk-backend modules.
+The model definitions are POJOs which contain all information about the dag (it's tables and connections) and the metastore. 
+This information is basically given by the user's input.\
+Besides that, there are two interfaces for the metastore and for the frame manager.
+They basically provide the communication between the *uhrwerk-frame-manager* and the *uhrwerk-backend* modules.
+The metastore interface has two purposes again.
+One for storing or getting objects from the metastore such as tables, connection or partitions.
+The other one is used for checking the dependencies in the metastore.
+Both types come with companion objects,
+which actually contain that information.
+More detailed, they contain information about which connection, table or partition was successful or not.
+The metastore interface is basically independent of how the backend is exactly implemented.
+It provides the communication on an abstract level.
+Similarly, the frame manager interface is independent of how the frame manager is exactly implemented.
 
-The **uhrwerk-backend** module contains the DAOs, 
-that are basically the providing the abstract communication to the metastore.
-Here, all meta information is manifested in tables.
+The **uhrwerk-backend** module implements the storing and dependency checking of the metastore interface.
+This is done in the the data access objects (DAOs), 
+that are providing the abstract communication to the metastore
+and doing the validation with all information that the metastore has,
+like does a certain dependency exist and is a specific partition ready to be used.
 
-The **uhrwerk-frame-manager** module contains the Spark Frame Manager.
-The user provides the Spark Session and the data storage to the Spark Frame Manager.
-The Spark Frame Manager is then executing tasks like
-transforming, moving, joining, aggregating data.
-The tasks that the frame manager has to execute are delivered by the uhrwerk-engine.
+The **uhrwerk-frame-manager** module contains all implementations for the frame manager interface.
+These implementations are used for reading and writing data frames from and to storage.
+The first implementation is the Spark Frame Manager.
+The user provides the Spark Session and the data storage to that Spark Frame Manager.
+The tasks that a frame manager has to execute are delivered by the uhrwerk-engine via the frame manager interface.
 
-The **uhrwerk-engine** module essentially contains the environment and the executor.
-The engine coordinates and runs all modules.
+The **uhrwerk-engine** module contains the environment, the executor and the table wrapper.
+The engine coordinates all modules.
 With the environment the engine contains the main point of interaction with the user.
 The user provides all of the previously described configurations to the environment object,
-which is calling the config reader and manifesting the information in the metastore.
-Furthermore, the user provides the transformation functions to the environment, 
-that the Spark Frame Manager has to execute on the data.
-All the information of the environment is given to the executor, 
-which creates a DAG first for a given time range and then runs the subsequent tasks 
-by calling the Spark Frame Manager.
+which is calling the config reader and the executor.
+The executor creates a DAG first for a given time range and then calls the table wrapper
+for all the subsequent tasks. 
+The table wrapper is then communicating with the metatore and the frame manager interfaces,
+first, for reading and writing information on successfully processed partitions,
+second, for doing the transformations.
