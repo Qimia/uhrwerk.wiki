@@ -10,6 +10,19 @@ metastore:
   pass: Xq92vFqEKF7TB8H9
 ```
 
+To build the Environment, create a Frame Manager and then use Environment.build(), specifying the path where the config can be found:
+```scala 
+val sparkSess = SparkSession.builder()
+    .appName("loadDims")
+    .master("local[*]")
+    .config("driver-memory", "6g")
+    .getOrCreate()
+
+val frameManager = new SparkFrameManager(sparkSess)
+
+val uhrwerkEnvironment = Environment.build("testing-env-config.yml", frameManager)
+```
+
 ## 2. Register connections
 Registering connections enables Uhrwerk to read from- and write to them. Connections will be of type JDBC, S3 or File System. To register connections, use either the ConnectionBuilder or a yaml file with the Environment.addConnections method. This is an example of a Connection Config: 
 ```yaml
@@ -41,6 +54,11 @@ Registering connections enables Uhrwerk to read from- and write to them. Connect
     jdbc_driver: 'com.mysql.cj.jdbc.Driver'
     user: root
     pass: mysql
+```
+
+To build the connections, run the addConnections() method of your Environment object:
+```scala
+uhrwerkEnvironment.addConnections("testing-connection-config.yml")
 ```
 
 ## 3. Loading Data 
