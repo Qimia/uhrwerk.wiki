@@ -22,17 +22,17 @@ The user provides the rest:
 * Spark session
 
 # 2 Overview
-The **uhrwerk-config** module contains the config reader, POJOs and builders.
+The **uhrwerk-config** module contains the config-file reader, first validation and builders.
 The user defines all resources and their connections either 
 through the builders or in YAML config files.
 These configurations are read by the config reader.
-The config reader passes the input to the config POJOs.
-There the input is validated.
-Then the config reader passes the content to the uhrwerk-common module.
+The config reader passes the input to an internal representation.
+The input is validated using this representation.
+Finally, the config reader passes the validated config in the model format defined in the *uhrwerk-common*.
 
-The **uhrwerk-common** module contains POJOs and Interfaces.
+The **uhrwerk-common** module contains model definitions and interfaces.
 There are basically two types of POJOs, namely Metastore and Model.
-The **Model** POJOs contain all information about metastore, tables and connections, 
+The **Model** definitions are POJOs which contain all information about the dag (it's tables and connections), the metastore, tables and connections, 
 which are basically determined by the user's input.
 The **Metastore** POJOs contain the information that the metastore has about tables, sources and connections.
 More detailed, it contains information about which connection was successful or not
