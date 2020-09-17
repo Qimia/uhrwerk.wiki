@@ -61,7 +61,7 @@ To build the connections, run the addConnections() method of your Environment ob
 uhrwerkEnvironment.addConnections("testing-connection-config.yml")
 ```
 
-## 3. Loading Data 
+## 3. Register a table 
 __Preconditions__:
 * Uhrwerk Backend is set up and running
 * Connectivity to source and target is ensured
@@ -76,7 +76,11 @@ To load data from A to B, you have to register a table in the Uhrwerk metastore 
 * table(name)
 * version
 
-These attributes will also be used to create the path where the table is stored after processing. Following is an example of a Table Config Yaml:
+These attributes will also be used to create the path where the table is stored after processing.
+
+### 3.1 Partitioned tables
+We often come across tables that contain a DateTime column, indicating when an entry was inserted or last updated. In Uhrwerk, you can make use of this column to only read the necessary partition in a specified frequency. To to so, we need to specify a select query and the column name for the source table, as well as the partition unit and size.   
+Following is an example of a Table Config Yaml for a partitioned table:
 ```yaml
 area: "staging"
 vertical: "retail"
@@ -104,61 +108,85 @@ targets:
   - connection_name: "retail_mysql"
     format: "jdbc"
 ```
-To setup Uhrwerk for processing, create the following objects:
-1. FrameManager: responsible for reading and writing DataFrames. A SparkFrameManager is already provided, but you can also write a custom one.
-2. Environment: The connection to the backend where all of the meta info is stored. Takes the FrameManager as input. Needs to be configured programmatically or with a yaml config file.
 
-To process data, create a table wrapper by handing over the Table config and your custom transformation function.
-As a parameter, the transformation function takes a TaskInput, which is a Map of Table Identities and their respective Data Frames for each of the sources and dependencies. The transformation function needs to hand back a Data Frame. In the simplest case of not changing the incoming Data Frame at all, a transformation function could look like this: 
+### 3.2 Custom sql query file
+Instead of defining the query directly in the config yaml file, it also possible to substitute it with the path to an sql file that contains the query as seen below. 
+```yaml
+area: "staging"
+vertical: "retail"
+table: "salesFacts"
+version: "1.0"
+parallelism: 1
+max_bulk_size: 1
+partition:
+  unit: "days"
+  size: 1
+
+sources:
+  - connection_name: "retail_mysql"
+    path: "qimia_oltp.sales_items"
+    format: "jdbc"
+    version: "1.0"
+    partition:
+      unit: "days"
+      size: 1
+    select:
+      query: "retail_examples/salesFact-loader.sql"
+      column: "selling_date"
+
+targets:
+  - connection_name: "retail_mysql"
+    format: "jdbc"
+```
+
+```sql
+SELECT si.product_id, si.quantity, s.*
+FROM qimia_oltp.sales_items si
+JOIN qimia_oltp.sales s
+ON si.sales_id = s.sales_id
+WHERE s.selling_date >= '<lower_bound>'
+AND s.selling_date < '<upper_bound>'
+```
+
+### 3.3 Unpartitioned tables
+Tables are not always partitioned and sometimes we simply want to read a whole table, especially when it is small. To make Uhrwerk read an unpartitioned table, simply leave out the fields for partitioning and querying. 
+
+```yaml
+area: "staging"
+vertical: "retail"
+table: "employeeDim"
+version: "1.0"
+parallelism: 1
+max_bulk_size: 1
+
+sources:
+  - connection_name: "retail_mysql"
+    path: "qimia_oltp.employees"
+    format: "jdbc"
+    version: "1.0"
+
+targets:
+    - connection_name: "retail_mysql"
+      format: "jdbc"
+```
+
+### 3.4 Perform the registration
+A table has to be accompanied by a transformation function. The transformation function receives a TaskInput as parameter and produces a TaskOutput. The TaskInput is a Map of table identities and their respective data frames. The TaskOuput is essentially a data frame with optional custom writing parameters. In the simplest case, the transformation will simply get a data frame from the TaskInput and return it wrapped in a TaskOutput. The following is an example of a HOF that produces such a loading function.
 ```scala 
-def udf(in: TaskInput): DataFrame =  {
-    val ident = new SourceIdent("retail_mysql", "qimia_oltp.sales", "jdbc")
-    in.inputFrames.get(ident) match {
-      case Some(x) => x
-      case None => throw new Exception("Table not found!")
+def simpleLoad(ident: SourceIdent): (TaskInput => TaskOutput) = {
+    def udf(in: TaskInput): TaskOutput = {
+      in.loadedInputFrames.get(ident) match {
+        case Some(x) => TaskOutput(x)
+        case None => throw new Exception(s"Table ${ident.toString} not found!")
+      }
     }
+    udf
   }
 ```
 
-A complete program for the simple loading and saving of one Data Frame might look like the following: 
+Once the transformation function is written, the table can be registered in Uhrwerk. To do so, the Environment.addTable() method has to be called. As input, it takes the path the yaml file and the transformation function. It returns a table wrapper for the table. The following shows how to register a table using the HOF shown above. 
 ```scala
-package io.qimia.uhrwerk.example.retail_examples
-
-import java.time.LocalDateTime
-
-import io.qimia.uhrwerk.engine.Environment.SourceIdent
-import io.qimia.uhrwerk.engine.{Environment, TaskInput}
-import io.qimia.uhrwerk.framemanager.SparkFrameManager
-import org.apache.spark.sql.{DataFrame, SparkSession}
-
-object Simple_Loading_toJDBC extends App {
-  val sparkSess = SparkSession.builder()
-    .appName("Retail_SimpleLoading")
-    .master("local")
-    .getOrCreate()
-
-  val frameManager = new SparkFrameManager(sparkSess)
-
-  def udf(in: TaskInput): DataFrame = {
-    //in.inputFrames.values.head
-    val ident = new SourceIdent("retail_mysql","qimia_oltp.sales","jdbc")
-    in.inputFrames.get(ident) match {
-      case Some(x) => x
-      case None => throw new Exception("Table not found!")
-    }
-  }
-
-  val uhrwerkEnvironment = Environment.build("testing-env-config.yml", frameManager)
-  uhrwerkEnvironment.addConnections("testing-connection-config.yml")
-  val wrapper = uhrwerkEnvironment.addTable("retail_examples/simple_loading_tojdbc.yml", udf, true)
-
-  val runTimes = Array(
-    LocalDateTime.of(2020, 6, 1, 0, 0),
-    LocalDateTime.of(2020, 6, 2, 0, 0),
-    LocalDateTime.of(2020, 6, 3, 0, 0)
-  )
-
-  val results = wrapper.get.runTasksAndWait(runTimes, true)
-  println(results)
-}
+val salesWrapper = uhrwerkEnvironment.addTable("retail_examples/staging/retail/salesFact_1.0.yml",
+    simpleLoad(SourceIdent("retail_mysql", "qimia_oltp.sales_items", "jdbc")))
 ```
+
