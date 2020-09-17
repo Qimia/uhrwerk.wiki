@@ -72,7 +72,7 @@ targets:
     format: "jdbc"
 ```
 
-The table definition for the sales facts in the dwh area is a little different. There are now a bunch of dependencies and no source. This means that this table will only be computed once the dependencies are done. The yaml file looks like this:
+The table definition for the sales facts in the dwh area is a little different. There are now a bunch of dependencies and only one source. This means that this table will only be computed once the dependencies are done. The table that is a source is one that is needed to join the employees to the sales, but it is not needed in the data warehouse later. The yaml file looks like this:
 ```yaml
 area: "dwh"
 vertical: "retail"
@@ -83,6 +83,12 @@ max_bulk_size: 1
 partition:
   unit: "days"
   size: 1
+
+sources:
+  - connectionName: "retail_mysql"
+    path: "qimia_oltp.stores_employees"
+    format: "jdbc"
+    version: "1.0"
 
 dependencies:
   - area: "staging"
@@ -184,7 +190,7 @@ import java.time.LocalDateTime
 import io.qimia.uhrwerk.engine.Environment.{SourceIdent, TableIdent}
 import io.qimia.uhrwerk.engine.{Environment, TaskInput}
 import io.qimia.uhrwerk.framemanager.SparkFrameManager
-import org.apache.spark.sql.functions.col
+import org.apache.spark.sql.functions.{col, count, sum}
 import org.apache.spark.sql.{DataFrame, SparkSession}
 
 object LoadFacts extends App {
@@ -218,20 +224,40 @@ object LoadFacts extends App {
       case Some(x) => x
       case None => throw new Exception(s"Table storeDim not found!")
     }
+    val storeEmployees = in.inputFrames.get(SourceIdent("retail_mysql", "qimia_oltp.stores_eymploees", "jdbc")) match {
+      case Some(x) => x
+      case None => throw new Exception(s"Table storeEmployees not found")
+    }
     val productDim = in.inputFrames.get(TableIdent("staging", "retail", "productDim", "1.0")) match {
       case Some(x) => x
       case None => throw new Exception(s"Table productDim not found!")
     }
 
-    facts.show(20)
-    productDim.show(20)
-
-    val pfacts = facts.as("f").join(productDim.as("p"), col("f.product_id") === col("p.product_id"))
+    val pFacts = facts.as("f").join(productDim.as("p"), col("f.product_id") === col("p.product_id"))
       .select("f.product_id", "f.quantity", "f.sales_id", "f.cashier", "f.store", "f.selling_date", "f.year",
         "f.month", "f.day", "p.productKey")
 
-    pfacts.show(20)
-    pfacts
+    val sFacts = pFacts.as("p").join(storeDim.as("s"), col("p.store") === col("s.store_id"))
+      .select("p.product_id", "p.quantity", "p.sales_id", "p.cashier", "p.store", "p.selling_date", "p.year",
+        "p.month", "p.day", "p.productKey", "p.storeKey")
+
+    val eFacts = sFacts.as("s").join(storeEmployees.as("se"), col("s.store") === col("se.store_id"))
+      .join(employeeDim.as("e"), col("se.employee_id") === col("e.employee_id"))
+      .select("s.product_id", "s.quantity", "s.sales_id", "s.cashier", "s.store", "s.selling_date", "s.year",
+        "s.month", "s.days", "s.produtKey", "s.storeKey", "e.employeeKey")
+
+    eFacts
+  }
+
+  def computeWeeklyFacts(in: TaskInput): DataFrame = {
+    val salesFacts = in.inputFrames.get(TableIdent("dwh", "retail", "salesFact", "1.0")) match {
+      case Some(x) => x
+      case None => throw new Exception("Table salesFact not found!")
+    }
+
+    salesFacts.drop("employeeKey", "cashier", "store", "year", "month", "day")
+      .groupBy("selling_date", "storeKey", "productKey")
+      .agg(count("sales_id"), sum("quantity"))
   }
 
   val frameManager = new SparkFrameManager(sparkSess)
@@ -242,15 +268,20 @@ object LoadFacts extends App {
   val salesWrapper = uhrwerkEnvironment.addTable("retail_examples/salesFact.yml",
     simpleLoad(SourceIdent("retail_mysql", "qimia_oltp.sales_items", "jdbc")))
   val salesFactWrapper = uhrwerkEnvironment.addTable("retail_examples/salesFact_dwh.yml", computeFactTable)
+  val salesFactDailyWrapper = uhrwerkEnvironment.addTable("retail_examples/salesFactsDaily.yml", computeWeeklyFacts)
 
   val runTimes = Array(
     LocalDateTime.of(2020, 6, 1, 0, 0),
+    LocalDateTime.of(2020, 6, 2, 0, 0),
+    LocalDateTime.of(2020, 6, 3, 0, 0),
   )
 
   val salesResult = salesWrapper.get.runTasksAndWait(runTimes)
   val salesFactResult = salesFactWrapper.get.runTasksAndWait(runTimes)
+  val salesFactDailyResult = salesFactDailyWrapper.get.runTasksAndWait(runTimes)
 
   println(s"Sales Fact processed: ${salesResult}")
   println(s"Sales Fact processed to dwh: ${salesFactResult}")
+  println(s"Sales Fact Daily processed to dwh: ${salesFactDailyResult}")
 }
 ```
