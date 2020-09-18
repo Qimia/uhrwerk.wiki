@@ -111,10 +111,9 @@ All builders contain the methods for setting all variables in the representation
 However, when the build() function is called on one of the four main builders, 
 the corresponding methods from the YamlConfigReader are called, 
 returning the common-model POJOs, 
-whereas calling the build() for example on a JDBCBuilder returns a config object.
+whereas calling the build() for example on an S3Builder returns a config object.
 This config object can then be used in one of the main builders, 
-returning a common-model object.
-For example:
+returning a common-model object:
 ```
 var s3 = new S3Builder()
         .path("s3Path")
