@@ -26,14 +26,16 @@ Of those Connection, Partition and PartitionDependency are straightforward store
 Storing a table means that the TableDAO will call the SourceDAO/DependencyDAO/TargetDAO to make sure all the
 elements are stored.
 
-INSERT IMAGE OF SEQUENCE DIAGRAM HERE
+![save_sequence](../image/table_save_sequence.svg)
 
 The TableDAO is also responsible on saving to perform the second verification. This is a verification
 only possible by combining the configuration of one table with all the already stored tables. Like checking
-if a dependency exists and if it has indeed the right partition size.
+if a dependency exists and if it has indeed the right partition size. It will also double check if the source 
+has a matching partitioning to the table.
 
-The return object for the table save contains the return objects of the other DAOs used. These are structured
-similarly with a success, error, saved object, and error reporting.
+The return object for the table save contains the return objects of the other DAOs used plus information about
+storing the table model object. These return objects are structured similarly with a success, error, saved object, 
+and error reporting.
 
 ## processingPartitions
 The dependency checking service described in the common module in `io.qimia.uhrwerk.common.metastore.dependency`
@@ -47,6 +49,5 @@ The returning object `TablePartitionResultSet` has a `TablePartitionResult` for 
 Calling this does not change the state of the metastore but only provides information. The implementation does
 contain a lot of logic about when a partition is ready to be processed or not.
 
-
-INSERT IMAGE OF SEQUENCE DIAGRAM HERE
+![dependency_checking](../image/table_processingPartitions.svg)
  
