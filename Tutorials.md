@@ -311,6 +311,9 @@ The Singleton to compute the facts looks mostly similar, but the transformation 
 The sales fact only gets loaded to the staging area, without any hashing. 
 The second transformation gets a bunch of task inputs, one for each of the dependencies in the yaml. 
 It then joins the dependencies and the fact together to include the foreign surrogate key in the fact table.
+The third transformation function will compute the aggregation of the fact table, by simply grouping and computing some 
+aggregations. 
+It will be used for both the regular aggregation and the windowing.
 ```scala 
 package io.qimia.uhrwerk.example.retail_examples
 
@@ -357,10 +360,6 @@ object LoadFacts extends App {
       case Some(x) => x
       case None => throw new Exception(s"Table storeDim not found!")
     }
-    val storeEmployees = in.loadedInputFrames.get(SourceIdent("retail_mysql", "qimia_oltp.stores_employees", "jdbc")) match {
-      case Some(x) => x
-      case None => throw new Exception(s"Table storeEmployees not found")
-    }
     val productDim = in.loadedInputFrames.get(TableIdent("staging", "retail", "productDim", "1.0")) match {
       case Some(x) => x
       case None => throw new Exception(s"Table productDim not found!")
@@ -381,22 +380,12 @@ object LoadFacts extends App {
     TaskOutput(eFacts)
   }
 
-  def computeThreeDays(in: TaskInput): TaskOutput = {
+  def computeAggregation(in: TaskInput): TaskOutput = {
     val salesFacts = in.loadedInputFrames.get(TableIdent("dwh", "retail", "salesFact", "1.0")) match {
       case Some(x) => x
       case None => throw new Exception("Table salesFact not found!")
     }
 
-    TaskOutput(salesFacts.drop("employeeKey", "store", "year", "month", "day")
-      .groupBy("selling_date", "storeKey", "productKey")
-      .agg(count("sales_id"), sum("quantity")))
-  }
-
-  def computeFactWindow(in: TaskInput): TaskOutput = {
-    val salesFacts = in.loadedInputFrames.get(TableIdent("dwh", "retail", "salesFact", "1.0")) match {
-      case Some(x) => x
-      case None => throw new Exception("Table salesFact not found!")
-    }
     TaskOutput(salesFacts.drop("employeeKey", "store", "year", "month", "day")
       .groupBy("selling_date", "storeKey", "productKey")
       .agg(count("sales_id"), sum("quantity")))
@@ -410,7 +399,7 @@ object LoadFacts extends App {
   val salesWrapper = uhrwerkEnvironment.addTableFile("retail_examples/staging/retail/salesFact_1.0.yml",
     simpleLoad(SourceIdent("retail_mysql", "qimia_oltp.sales_items", "jdbc")))
   val salesFactWrapper = uhrwerkEnvironment.addTableFile("retail_examples/dwh/retail/salesFact_1.0.yml", computeFactTable)
-  val salesFactDailyWrapper = uhrwerkEnvironment.addTableFile("retail_examples/dwh/retail/salesFactsDaily_1.0.yml", computeThreeDays)
+  val salesFactDailyWrapper = uhrwerkEnvironment.addTableFile("retail_examples/dwh/retail/salesFactsDaily_1.0.yml", computeAggregation)
 
   val runTimes = Array(
     LocalDateTime.of(2020, 6, 1, 0, 0),
