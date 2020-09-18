@@ -72,3 +72,9 @@ second, for doing the transformations.
 Current Uhrwerk uses [Apache Spark](https://spark.apache.org/) for reading, transforming and writing data. All metadata is stored in a MySQL/MariaDB database.
 
 Currently Uhrwerk runs on a single Spark cluster. The Spark environment with all settings are given by the user to the selected FrameManager. The connection to the MySQL metastore is set by the environment configuration.
+
+There are plans for:
+*  Making use of multiple clusters automatically (can be done manually now)
+*  Support direct transformations in SQL on DB (avoiding Spark)
+*  Alternative database backends
+*  Support spark extensions for managing datalakes (Apache Iceberg, Deltalake, Apache Hudi)
