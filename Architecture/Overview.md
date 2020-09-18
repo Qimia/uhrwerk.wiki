@@ -4,11 +4,11 @@ For further details, you will find references to the different subcomponents.
 
 # 1 Components
 Uhrwerk is composed of five modules:
-* uhrwerk-engine
-* uhrwerk-frame-manager
+* [uhrwerk-engine](./Engine)
+* [uhrwerk-frame-manager](./FrameManager)
 * uhrwerk-common
-* uhrwerk-config
-* uhrwerk-backend
+* [uhrwerk-config](./Config)
+* [uhrwerk-backend](./Backend)
 
 The interaction of these components is visualized in the graph below.
 
