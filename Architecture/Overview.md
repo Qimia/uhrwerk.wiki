@@ -67,3 +67,8 @@ for all the subsequent tasks.
 The table wrapper is then communicating with the metatore and the frame manager interfaces,
 first, for reading and writing information on successfully processed partitions,
 second, for doing the transformations.
+
+# 3 Infrastructure
+Current Uhrwerk uses [Apache Spark](https://spark.apache.org/) for reading, transforming and writing data. All metadata is stored in a MySQL/MariaDB database.
+
+Currently Uhrwerk runs on a single Spark cluster. The Spark environment with all settings are given by the user to the selected FrameManager. The connection to the MySQL metastore is set by the environment configuration.
