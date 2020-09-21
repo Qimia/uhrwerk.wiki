@@ -48,8 +48,8 @@ The main ways of interacting with the environment are
 
 
 ## Dag execution
-The dag execution is split up into two parts. `DagTaskBuilder` for creating a queue of tasks and `DagTaskDispatcher` 
-for running this queue of tasks.
+The execution part is concerned with being able to process a particular table in the dag, and all it's dependencies
+for a given list of partitions required. It is split up into two parts. `DagTaskBuilder` for creating a queue of tasks and `DagTaskDispatcher` for running this queue of tasks.
 
 DagBuilder builds it's queue by recursively going down the dependencies of a target table and tracking which partitions
 are needed (by mapping transformations). It also adds depts information for each table. The ordering by default is
