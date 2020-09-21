@@ -1,5 +1,5 @@
 # Tutorial 1: Getting Started
-When starting do develop your data pipelines with Uhrwerk, there are a few core concept to understand.
+When starting to develop your data pipelines with Uhrwerk, there are a few core concept to understand.
 This tutorial will focus on building a simple DAG that combines and transforms tables from an operational retail schema 
 and produces a star schema for data warehousing.
 
