@@ -8,7 +8,7 @@ There could be spark, iceberg, deltalake or hudi versions to get or write datafr
 Up to now there is a SparkFrameManager implemented.
 The three possible write and load methods that are implemented are explained in the following.
 
-## 1 Wrtie Data Frame
+## 1 Write Data Frame
 
 The method writeDataFrame takes a data frame as input.
 This is provided by the FrameManger interface in the *uhrwerk-comon* module.

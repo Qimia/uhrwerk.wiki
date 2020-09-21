@@ -2,7 +2,7 @@
 
 The config module reads the configurations that the user provides and 
 validates them on a low level.
-It then hands over that information to the common model representation.
+From that information it generates the common model representation.
 There are two possible ways for the user to hand over the configurations.
 Either the user provides config YAMLs or uses the builders
 The sequence diagram for both processes
@@ -23,8 +23,8 @@ However, before explaining the components,
 we give a short example on the input YAML structure
 
 ## 1.0 The Input YAMLs
-The user can provide .yml files to the uhrwerk, 
-which contain the complete configuration of uhrwerk, 
+The user can provide .yml files to Uhrwerk, 
+which contain the complete configuration of Uhrwerk, 
 namely:
 * connections
 * table
@@ -125,7 +125,6 @@ var connection = new ConnectionBuilder()
         .done()
         .build();
 ```
-Which is also shown in the sequence diagram above.\
 On the other hand, calling the build() for example on a FileBuilder returns a config object.
 This config object can then be used in one of the main builders, 
 returning a common-model object:

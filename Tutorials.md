@@ -5,7 +5,7 @@ and produces a star schema for data warehousing.
 
 ## Step 1: Designing your DAG
 The core of your Uhrwerk infrastructure is made up by DAGs (Directed Acyclic Graphs). 
-DAGs define dependencies between the nodes which are made of tables. The dependencies will reflect on the order of 
+DAGs define dependencies between the nodes which are made of tables. The dependencies reflect the order of 
 execution once the DAG is setup and running.
 Each table that can be found in the DAG will contain information on how it is sourced and where it is written. 
 In that context, "Sources" will be used to describe data that is stored externally and not(!) computed by Uhrwerk. 
@@ -43,7 +43,7 @@ The yaml configuration looks like the following:
 - name: "retail_mysql"
   jdbc:
     jdbc_url: 'jdbc:mysql://localhost:43306/'
-    jdbc_driver: 'com.mysqgi.cj.jdbc.Driver'
+    jdbc_driver: 'com.mysql.cj.jdbc.Driver'
     user: root
     pass: mysql
 ```

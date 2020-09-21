@@ -22,13 +22,13 @@ The user provides the rest:
 * Spark session
 
 # 2 Overview
-The **uhrwerk-config** module contains the config-file reader, first validation and builders.
+The **uhrwerk-config** module contains the config-file reader, a low level validation and builders.
 The user defines all resources and their connections either 
 through the builders or in YAML config files.
 These configurations are read by the config reader.
 The config reader passes the input to an internal representation.
 The input is validated using this representation.
-Finally, the config reader passes the validated config in the model format defined in the *uhrwerk-common*.
+Finally, the config reader parses the validated config in the model format defined in the *uhrwerk-common*.
 
 The **uhrwerk-common** module contains model definitions and interfaces.
 The model definitions are POJOs which contain all information about the dag (it's tables and connections) and the metastore. 
@@ -49,7 +49,7 @@ The **uhrwerk-backend** module implements the storing and dependency checking of
 This is done in the the data access objects (DAOs), 
 that are providing the abstract communication to the metastore
 and doing the validation with all information that the metastore has,
-like does a certain dependency exist and is a specific partition ready to be used.
+like checking whether a certain dependency exists or whether a specific partition is ready to be used.
 
 The **uhrwerk-frame-manager** module contains all implementations for the frame manager interface.
 These implementations are used for reading and writing data frames from and to storage.
@@ -69,7 +69,7 @@ first, for reading and writing information on successfully processed partitions,
 second, for doing the transformations.
 
 # 3 Infrastructure
-Current Uhrwerk uses [Apache Spark](https://spark.apache.org/) for reading, transforming and writing data. All metadata is stored in a MySQL/MariaDB database.
+Current verion of Uhrwerk uses [Apache Spark](https://spark.apache.org/) for reading, transforming and writing data. All metadata is stored in a MySQL/MariaDB database.
 
 Currently Uhrwerk runs on a single Spark cluster. The Spark environment with all settings are given by the user to the selected FrameManager. The connection to the MySQL metastore is set by the environment configuration.
 

@@ -1,20 +1,22 @@
 # Uhrwerk engine
 The engine is responsible for the orchestration of the different parts and elements of uhrwerk.
-Through the engine the user can use Uhrwerk. 
+The engine is the user's access point to Uhrwerk. 
 
-It is build around a way to connect a piece of usercode that does the transformation to a table's configuration
+The engine wraps a piece of usercode that does the transformation with a table's configuration
 and metadata. This is called the *TableWrapper*. Each tablewrapper can be executed on it's own. The way the user
-creates tablewrappers is by loading them into an *Environment*. It keeps track of all tables current loaded, and 
-offers method to load new tables and new connection configurations.
+creates tablewrappers is by loading them into an *Environment*. 
+The environment keeps track of all tables currently loaded, and 
+offers methods to load new tables and new connection configurations.
 
-Then there is the `io.qimia.uhrwerk.engine.dag` package which adds a layer ontop, to run and process multiple
+Then there is the `io.qimia.uhrwerk.engine.dag` package which adds a layer on top, to run and process multiple
 tables concurrently, to produce a particular (end) point in a user's graph.
 
 ## TableWrapper
 The TableWrapper ties the usercode to Uhrwerk's table model, and gives it a means of execution. To allow for this
-execution the environment has to give the *FrameManager* implementation chosen by the user to the wrapper.
+execution the environment has to give the wrapper a *FrameManager* implementation.
+This implementation is chosen by the user.
 
-It implements a `runTasks` which tries to process a table for a given set of partitions. It does this using the
+The TableWrapper implements a `runTasks` which tries to process a table for a given set of partitions. It does this using the
 following rough steps:
 
 1.  Call TableDependencyService processingPartitions
