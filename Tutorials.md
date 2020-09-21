@@ -16,7 +16,9 @@ In our examples, we have tables about sales transactions for a clothing retailer
 We will use Uhrwerk to build a classical Data Warehouse to facilitate faster reading and a user-friendly analysis of 
 the data. 
 Our DAG will look like the following. 
+
 ![DAG](image/Uhrwerk_Tutorial_DAG.png)
+
 As you can see, we have the sales transactions as fact table and the products, employees and stores as dimensions. 
 As usual when developing a Data Warehouse, the fact table is depicting a process and as such has a timestamp. 
 This timestamp can be used to partition the data. 
@@ -49,8 +51,8 @@ For convenience, we will use this connection both for the source and the target 
 Obviously, the source and target database will usually be different, so the analytical workloads being executed do not 
 hinder the normal operations on the OLTP database.
 
-The table configuration will be looking very similar for all of the dimensions. 
-They all do not have any data column that can be used for reading partitions. 
+The table configuration looks very similar for all of the dimensions. 
+They all do not have any date column that can be used for reading partitions. 
 The following shows the product dimension as an example: 
 ```yaml
 area: "staging"
@@ -72,7 +74,7 @@ targets:
 ```
 The dimensions will be read as unpartitioned tables in our case, because their size is rather small and they do not 
 contain a last_updated column. 
-Once they are read to the staging area and used to process the fact table, they can be written to the dwh area. 
+Once they are read to the *staging* area and used to process the fact table, they can be written to the *dwh* area. 
 The yaml for the product dimension in the dwh area looks like the following.
 ```yaml
 area: "dwh"
@@ -92,7 +94,7 @@ targets:
     format: "jdbc"
 ```
 
-The sales facts that we load into the staging area will also look mostly similar. 
+The sales facts that we load into the staging area also look mostly similar. 
 ```yaml
 area: "staging"
 vertical: "retail"
@@ -238,7 +240,7 @@ targets:
 ```
 
 ## Step 3: Executing the DAG
-Once the Configuration is setup, it is time to do the coding. 
+Once the Configuration is set up, it is time to do the coding. 
 For a more systematic overview, we have divided the processing in three programs, but it can be easily integrated into one. 
 The following shows the Scala Singleton for loading the dimensions into the staging area.  
 ```scala
