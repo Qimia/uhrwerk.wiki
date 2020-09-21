@@ -1,4 +1,4 @@
-#Frame Manager Module
+# Frame Manager Module
 
 # Components
 The Frame Manager module includes all implementations of the FrameManager 
