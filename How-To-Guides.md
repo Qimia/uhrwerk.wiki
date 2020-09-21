@@ -1,7 +1,8 @@
 This page provides a guidance on how to perform basic operations using Uhrwerk.
 
 ## 1. Registering an Environment
-The Environment is the connection to the backend of uhrwerk. To create an Environment, write a yaml config file and hand it over to the Environment.build method together with a Frame Manager. This is an example of an Environment Config: 
+The Environment is the connection to the backend of uhrwerk, also called metastore. 
+To create an Environment, write a yaml config file and hand it over to the Environment.build method together with a Frame Manager. This is an example of an Environment Config: 
 ```yaml 
 metastore:
   jdbc_url: 'jdbc:mysql://localhost:53306/UHRWERK_METASTORE'
@@ -79,7 +80,8 @@ To load data from A to B, you have to register a table in the Uhrwerk metastore 
 These attributes will also be used to create the path where the table is stored after processing.
 
 ### 3.1 Partitioned tables
-We often come across tables that contain a DateTime column, indicating when an entry was inserted or last updated. In Uhrwerk, you can make use of this column to only read the necessary partition in a specified frequency. To to so, we need to specify a select query and the column name for the source table, as well as the partition unit and size.   
+We often come across tables that contain a DateTime column, indicating when an entry was inserted or last updated. In Uhrwerk, you can make use of this column to only read the necessary partition in a specified frequency. 
+To do so, we need to specify a select query and the column name for the source table, as well as the partition unit and size.   
 Following is an example of a Table Config Yaml for a partitioned table:
 ```yaml
 area: "staging"
