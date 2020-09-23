@@ -14,6 +14,8 @@ The targets can be in a data warehouse or a cloud storage or even local files,
 more general a data lake, that the user provides.
 Each target in Uhrwerk is represented by a **table**.
 These tables are the nodes inside the DAG that describes all pipelines, sources and tables.
+Each table and source also comes with a **connection**, 
+which is defining where the data is stored or should be written to in the data lake. 
 
 ![Uhrwerk concept](image/UhrwerkPrinciple.svg)
 
@@ -74,3 +76,12 @@ There is no data for 1:00 or 2:00.
 
 ![Uhrwerk_transform](image/transformType.svg)
 
+-> To add: The Metastore
+All information about:
+- tables
+- dependencies
+- partitions
+- sources
+- connections
+
+is stored in the metastore. 
