@@ -68,6 +68,9 @@ like aggregating data from four partitions, but only write that
 every second partition time step.
 This is also possible, but only with dividable amount of partitions.
 Meaning, its not possible to aggregate three hours data every second hour.
+Furthermore, windows will be obviously aggregated on past data.
+Therefore, table B2 can only contain the partition 2:00 - 8:00.
+There is no data for 0:00 or 1:00. 
 
 ![Uhrwerk_transform](image/transformType.svg)
 
