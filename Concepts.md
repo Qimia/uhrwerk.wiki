@@ -2,7 +2,7 @@
 
 # Uhrwerk Concepts
 Uhrwerk is a frame work for continuous pipeline execution.
-It helps setting up and running pipelines efficiently on a regular temporal basis like hourly or daily.
+It helps setting up and running ETL pipelines efficiently on a regular temporal basis like hourly or daily.
 But how does that exactly look like?
 This and other core concept questions will be answered in the following.
 
@@ -12,8 +12,8 @@ This and other core concept questions will be answered in the following.
 The Uhrwerk principle is visualized in the graph below.
 The main idea is having several data **sources**,
 from which data is processed to certain **targets**.
-The targets can be inside a data warehouse or a cloud storage or even local files,
-more general a data lake, that the user provides.
+The targets can be data bases, data warehouses, cloud storages or even local files,
+more general part of a data lake, that the user provides.
 Each target in Uhrwerk is represented by a **table**.
 These tables are the nodes inside the DAG that describes all pipelines, sources and tables.
 Each table and source also comes with a **connection**, 
@@ -44,7 +44,8 @@ whereas the tables B have level-1 dependency.
 All tables in the same level can be executed in parallel
 and therefore optimizing computation time.
 
-Each table of a DAG can be executed or filled with a given temporal regularity.
+The core feature of Uhrwerk is that each table of a DAG 
+can be executed or filled with a given temporal regularity.
 Therefore, the tables are typically divided into temporal **partitions**.
 This is depicted in the graph below, which shows a section of the previous graph in more details.
 There can be partitioned or unpartitioned sources.
