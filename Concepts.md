@@ -1,7 +1,7 @@
 ![Uhrwerk logo](image/UhrwerkLogo.svg)
 
 # Uhrwerk Concepts
-Uhrwerk is a frame work for continues pipeline execution.
+Uhrwerk is a frame work for continuous pipeline execution.
 It helps setting up and running pipelines efficiently on a regular temporal basis like hourly or daily.
 But how does that exactly look like?
 This and other core concept questions will be answered in the following.
@@ -34,19 +34,19 @@ The version of a table is used to keep track of changes in pipelines.
 
 Now, each table either depends on another table or on a source.
 The sources are out of control of the Uhrwerk user.
-They are external data systems.
-However, each table on which another tables depends on is called a **dependency**.
+They are bound to external data systems.
+However, each table on which another table depends on is called a **dependency**.
 
 These dependencies form the DAG execution plan.
 The level of dependency determines how parallel the DAG can be executed.
-In the graph, the tables A would have level 0 dependency, 
-whereas the tables B have level 1 dependency.
+In the graph, the tables A would have level-0 dependency, 
+whereas the tables B have level-1 dependency.
 All tables in the same level can be executed in parallel
 and therefore optimizing computation time.
 
 Each table of a DAG can be executed or filled with a given temporal regularity.
 Therefore, the tables are typically divided into temporal **partitions**.
-This is depicted in the graph below.
+This is depicted in the graph below, which shows a section of the previous graph in more details.
 There can be partitioned or unpartitioned sources.
 Depending on the **select** that extracts the data,
 also the first layer of tables can be partitioned (Table A1 and A2) or unpartitioned (Table A3).
@@ -87,7 +87,7 @@ and assigns them to specific tables in the DAG.
 These functions map input dataframe(s) to another dataframe, 
 providing the rule how the table should be produced. 
 
-Now Uhrwerk's core is its **metastore**.
+Finally, Uhrwerk's core is its **metastore**, also called the Uhrwerk **environment**.
 Here, all the information is stored about:
 - tables
 - targets
@@ -98,5 +98,5 @@ Here, all the information is stored about:
 
 Especially, it contains the information about which partition of which table has been processed successfully.
 From this information Uhrwerk checks if a certain table can be produced and 
-even how it is produced most efficient, meaning most parallelized with other transformations.
+even how it is produced most efficient, meaning most parallelized together with other table partitions.
 Thereby, Uhrwerk solves its main task to execute pipelines continuously with maximized performance.
