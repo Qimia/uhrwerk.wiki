@@ -1,3 +1,5 @@
+![Uhrwerk logo](image/UhrwerkLogo.svg)
+
 # Uhrwerk Concepts
 Uhrwerk is a frame work for continues pipeline execution.
 It helps setting up and running pipelines efficiently on a regular temporal basis like hourly or daily.
@@ -10,7 +12,7 @@ This and other core concept questions will be answered in the following.
 The Uhrwerk principle is visualized in the graph below.
 The main idea is having several data **sources**,
 from which data is processed to certain **targets**.
-The targets can be in a data warehouse or a cloud storage or even local files,
+The targets can be inside a data warehouse or a cloud storage or even local files,
 more general a data lake, that the user provides.
 Each target in Uhrwerk is represented by a **table**.
 These tables are the nodes inside the DAG that describes all pipelines, sources and tables.
@@ -52,6 +54,7 @@ also the first layer of tables can be partitioned (Table A1 and A2) or unpartiti
 ![Uhrwerk_transform](image/UhrwerkPartitions.svg)
 
 Now, the dependencies that one table has, are actually dependencies to a certain partition of another table.
+On which partition(s) one table depends on is defined from the **transformation type** that produces the table.
 Uhrwerk knows three types of transformations:
 - **Identity**
 - **Aggregate** 
@@ -59,15 +62,16 @@ Uhrwerk knows three types of transformations:
 
 Each type of transformation causes another set of partitions.
 This is also depicted in the graph below.
-The identity transformation conserves the number of partitions.
+The identity transformation conserves the number of partitions
+and each partition is mapped to the exact same time range.
 The aggregate transformation divides the number of partitions by the number that
 is aggregated on. In this case two partitions.
 The window transformation typically conserves the number of partitions, 
 but aggregates data from multiple partitions.
-In this case three.
-In some cases you might want to have some more special window,
+In this case three partitions.
+In some cases you might want to have a more special window,
 like aggregating data from four partitions, but only write that
-every second partition time step.
+every second time step.
 This is also possible, but only with dividable amount of partitions.
 Meaning, its not possible to aggregate three hours data every second hour.
 Furthermore, windows will be obviously aggregated on past data.
@@ -76,12 +80,23 @@ There is no data for 1:00 or 2:00.
 
 ![Uhrwerk_transform](image/transformType.svg)
 
--> To add: The Metastore
-All information about:
+With Uhrwerk the user has still complete flexibility in data transformation.
+The user defines transformation functions, 
+such as joins, aggregates, mappings, filters or selections
+and assigns them to specific tables in the DAG.
+These functions map input dataframe(s) to another dataframe, 
+providing the rule how the table should be produced. 
+
+Now Uhrwerk's core is its **metastore**.
+Here, all the information is stored about:
 - tables
+- targets
 - dependencies
 - partitions
 - sources
 - connections
 
-is stored in the metastore. 
+Especially, it contains the information about which partition of which table has been processed successfully.
+From this information Uhrwerk checks if a certain table can be produced and 
+even how it is produced most efficient, meaning most parallelized with other transformations.
+Thereby, Uhrwerk solves its main task to execute pipelines continuously with maximized performance.
