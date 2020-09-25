@@ -4,3 +4,4 @@ This is a list of architectural decisions we have taken in the process of making
 More info about having an architecture decision log [here](https://github.com/joelparkerhenderson/architecture_decision_record)
 
 [ADR001 Database writing location](ADR/ADR-database-writing-location)
+[ADR002 Config directory format](ADR/ADR-config-directory-format)
