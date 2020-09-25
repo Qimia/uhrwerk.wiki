@@ -192,3 +192,64 @@ val salesWrapper = uhrwerkEnvironment.addTable("retail_examples/staging/retail/s
     simpleLoad(SourceIdent("retail_mysql", "qimia_oltp.sales_items", "jdbc")))
 ```
 
+## 4 Use Cli-tools
+Easily start, review the state of, or change the configuration, of Uhrwerk.
+
+### 4.1 Use `uhrwerk-start.py` to process tables
+Uhrwerk-start is a method Uhrwerk as a framework. In the background it runs spark-submit against a spark-cluster with the right parameters.
+
+An explanation of the settings are:
+
+**TABLE_ID**: The "area.vertical.name.version" string that is defining the target table that needs to run. Class needs to be present in the *USER_JAR*.
+
+**USER_JAR**: The jar with compiled user-transform classes. This is loaded by the framework according to class_name rules (custom classname in 
+the settings or `area.vertical.name.version` if none is set).
+
+**--spark_properties**: This is a file containing the settings for connecting to a spark-cluster (or running locally) and setting the
+other [spark configuration options](https://spark.apache.org/docs/latest/configuration.html). There is an example next to the script, called
+"example_spark.conf". This one is loaded by default when this setting is not set.
+
+**--uhrwerk_jar_location**: The Uhrwerk jar location, required for the Uhrwerk framework to start. Default is set to the repository's standard
+build location.
+
+For setting up the configuration of Uhrwerk there are multiple options.
+
+Either set **--config_directory** to a config directory, and make sure the configuration is layed out according to the following rules:
+* *uhrwerk.yml* at toplevel contains the uhrwerk-metastore configuration
+* All other top level yml files are connection configuration files
+* Every table configuration is in a subdirectory `/area/vertical/tablename/` and is called `tablename_version.yml`
+
+Another option is to load a complete dag-file at once. Set **--uhrwerk_config** to the uhrwerk configuration (metastore connection information), and
+point **--dag_config** to the dag configuration yaml file.
+
+Finally there is an option to add all individually. Set **--uhrwerk_config** to the uhrwerk configuration. For **--table_configs** give a list of locations
+for each of the tables you want loaded (separated by space). For **--conn_configs** give a list of connection configuration locations.
+
+The following options adjust which partitions will be processed.
+
+**--lower_bound**: timestamp of the start of the first partition that needs to be processed (inclusive start of the range).
+If no lower bound is given, but some partitions have been processed in the past for this table, then Uhrwerk will find the last
+processed partition and continue from that point.
+
+**--upper_bound**: timestamp of the start of the first partition that shouldn't be processed anymore (exclusive end of the range).
+If no upper bound is given, uhrwerk will take the last full partition-slot as end-date.
+
+**--dag_mode**: process the dependencies too in this single spark context (using a dag-runner).
+
+And there are options to setup how uhrwerk should process tables.
+
+**--parallel**: How many threads should be used (**not by spark directly**) to start separate Uhrwerk tasks.
+
+**--clusterdeploy**: Activate spark-submit cluster mode (by default it starts in client mode). See [here](https://spark.apache.org/docs/latest/submitting-applications.html#launching-applications-with-spark-submit)
+
+**--overwrite**: Uhrwerk starts by storing input configurations. By default, it will throw an error if the configuration has
+changed, relative to what is already stored in the metastore. If the overwrite flag is activated it will simply overwrite what
+it has found (which can be easier for development).
+
+Now to test if your setting's are being read correctly there is a **--dryrun** command which prints the spark-submit command
+instead of executing it.
+
+
+
+
+
