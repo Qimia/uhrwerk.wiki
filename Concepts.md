@@ -12,10 +12,9 @@ This and other core concept questions will be answered in the following.
 The Uhrwerk principle is visualized in the graph below.
 The main idea is having several data **sources**,
 from which data is processed to certain **targets**.
-The targets can be data bases, data warehouses, cloud storages or even local files,
-more general part of a data lake, that the user provides.
+The targets can be databases, data warehouses, cloud storages or even local files, that the user provides.
 Each target in Uhrwerk is represented by a **table**.
-These tables are the nodes inside the DAG that describes all pipelines, sources and tables.
+These tables are the nodes inside the DAG which describes all pipelines, sources and tables.
 Each table and source also comes with a **connection**, 
 which is defining where the data is stored or should be written to in the data lake. 
 
