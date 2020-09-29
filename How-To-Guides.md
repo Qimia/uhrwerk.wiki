@@ -249,7 +249,28 @@ it has found (which can be easier for development).
 Now to test if your setting's are being read correctly there is a **--dryrun** command which prints the spark-submit command
 instead of executing it.
 
+### 4.2 Use `uhrwerk-partitions-table.py` to get processed partitions
 
+Uhrwerk-partitions-table is a method to check which partitions have been processed according to the metastore.
+The most basic way of using it is:
+```
+./uhrwerk-partitions-table.py uhrwerk-config.yml
+```
+Here, only the path to the config.yml that is used to create the metastore needs to be parsed.
+However, there are several other options, that are explained in the following:
 
+**--table_id**:
+the table_id option takes a string of `area.vertical.table.version` as argument.
+Then, only the partitions from that table are selected.
 
+**--l** / **--lower_bound**:
+the lower_bound option takes a date time as input.
+Then, only the partitions above that time point are selected.
 
+**--u** / **--upper_bound**:
+the lower_bound option takes a date time as input.
+Then, only the partitions below that time point are selected.
+
+```
+./uhrwerk-partitions-table.py uhrwerk-config.yml -table_id area.vertical.table.version --l 2020-01-01T00:00:00 --u 2020-01-10T00:00:0
+```
