@@ -39,7 +39,7 @@ Upsides:
 
 Downsides:
 * More difficult overview (requires extra tree parsing)
-* Difficult to encode in the db
+* Difficult to encode in the db (can be done quite direct, using recursive queries)
 * Needs thread barriers / syncing in the Requirements-update code (Can't be done on db)
 
 Option3: A change in Option2 to use an ordered hashmap to hold all dagtasks.
