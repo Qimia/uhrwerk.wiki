@@ -52,6 +52,8 @@ We can encode the requirements in the database as well and sync on accessing tha
 It should still be relatively efficient where in cases with a lot of dagtasks it does not have
 to over all of them to update the values.
 
+We could have multiple keys for each node, or simply use the tuple of partitions in the key.
+
 ## Parallelization and bulking
 Bulking means doing multiple partitions in a single spark job but still treating them as separate partitions.
 This table setting will be obeyed when doing dag execution when possible.
