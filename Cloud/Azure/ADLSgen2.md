@@ -19,6 +19,14 @@ Now you can make sure using `--packages org.apache.hadoop:hadoop-azure:3.2.1` th
 And using `--jars ./path/to/uhrwerk-cli-0.1.0-SNAPSHOT-jar-with-dependencies.jar` gives Uhrwerk support. Finally
 you need to give access to the container using `--conf fs.azure.account.key.STORAGE_ACCOUNT_NAME.dfs.core.windows.net=STORAGE_ACCOUNT_KEY`.
 
+Example connection name can then be:
+
+```
+- name: "data_lake_connection_name"
+  file:
+    path: 'abfs://container_name@storage_account_name.dfs.core.windows.net/'
+```
+
 We're actively working on improving the key management aspect (See #65)
 
 
