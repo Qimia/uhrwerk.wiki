@@ -83,3 +83,14 @@ the user builds ontop of that.
 
 Azkaban has a notion of [running concurrently](https://azkaban.readthedocs.io/en/latest/useAzkaban.html#concurrent-options)
 but capacity planning is also not really part of the feature set.
+
+## Current Implementation of Async Dag Execution
+
+At the moment, we have implemented an asynchronous method for running the DAG engine. Given a target table and partition, a task list is prepared and passed to the DAG Dispatcher. Given a number of threads `n` that should be used, which dictates how many TablePartitions will be processed concurrently. All the table partitions that have no missing dependencies, will immediately be scheduled to run immediately. Of course only `n` of them can ran concurrently. 
+
+Upon the completion of a TablePartition,:
+1. We control its upstream dependencies and remote the finished task from their missing dependencies list. 
+2. We check these upstream dependencies if they have any missing dependencies now. For any upstream dependency `x`
+    a.  If `x` has no missing dependencies left, then we can schedule the task by  adding to run in the Thread pool. Once it completes, the steps 1 & 2 will be repeated for `x`.
+    b. If there are missing dependencies, then `x` has to wait. Its other dependencies are surely in the Thread Pool, and once they're all done, `x` will be triggered and steps 1 & 2 will be repeated for `x`.
+At the moment, we're not doing any prioritization of the tasks. It's simply the first task to clear all its missing dependencies will be run first.
