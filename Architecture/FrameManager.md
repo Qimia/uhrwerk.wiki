@@ -16,7 +16,7 @@ Furthermore, the method takes a location (Table object) where to write to
 and optional partitioning information as input. 
 The data frame is then written to the given location in the data storage.
 
-![writeDF](../image/writeDF.svg)
+![writeDF](image/writeDF.svg)
 
 
 ## 2 Load Dependency Data Frame
@@ -28,7 +28,7 @@ the information whether the specific partition has successfully been processed.
 The successful dependency partitions are then read from the data storage and 
 returned to the FrameManager interface as data frame.
 
-![writeDF](../image/dependencyDF.svg)
+![writeDF](image/dependencyDF.svg)
 
 ## 3 Load Source Data Frame
 
@@ -39,4 +39,4 @@ Further spark reading options can be provided to specify the parallel loading.
 Again, this information is provided through the FrameManager interface,
 to which the data frame, which is read from data storage is also returned to. 
 
-![writeDF](../image/sourceDF.svg)
+![writeDF](image/sourceDF.svg)
