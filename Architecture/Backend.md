@@ -26,7 +26,7 @@ Connection, Partition and PartitionDependency are straightforward store and retr
 Storing a table means that the TableDAO will call the SourceDAO/DependencyDAO/TargetDAO to make sure all the
 elements are stored.
 
-![save_sequence](../image/table_save_sequence.svg)
+![save_sequence](image/table_save_sequence.svg)
 
 
 The TableDAO is also responsible for performing the second validation while saving. This is a validation
@@ -50,5 +50,5 @@ The returning object `TablePartitionResultSet` has a `TablePartitionResult` for 
 Calling this does not change the state of the metastore but only provides information. The implementation does
 contain a lot of logic about when a partition is ready to be processed or not.
 
-![dependency_checking](../image/table_processingPartitions.svg)
+![dependency_checking](image/table_processingPartitions.svg)
  
