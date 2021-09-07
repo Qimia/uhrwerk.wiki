@@ -28,6 +28,7 @@ elements are stored.
 
 ![save_sequence](../image/table_save_sequence.svg)
 
+
 The TableDAO is also responsible for performing the second validation while saving. This is a validation
 only possible by combining the configuration of one table with all the already stored tables. Like checking
 if a dependency exists and if it has indeed the right partition size. It will also check if the source 
