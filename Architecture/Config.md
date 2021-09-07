@@ -8,10 +8,10 @@ Either the user provides config YAMLs or uses the builders
 The sequence diagram for both processes
 are shown below, exemplarily for a connection definition.
 
-![yaml](../image/connections.svg)
+![yaml](image/connections.svg)
 
 
-![builder](../image/connection_builder.svg)
+![builder](image/connection_builder.svg)
 
 # 1 Components
 The uhrwerk-config module consist of three components:
